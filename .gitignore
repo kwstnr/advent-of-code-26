@@ -1,0 +1,8 @@
+# Cargo build output in the root or any day directory
+target/
+
+# Rust backup files
+*.rs.bk
+
+# macOS metadata
+.DS_Store
