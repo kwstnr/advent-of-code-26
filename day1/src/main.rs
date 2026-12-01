@@ -1,4 +1,4 @@
-use std::env;
+use std::{collections::HashMap, env};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -12,9 +12,9 @@ fn main() {
     let ids = read_ids(file_content);
 
     let most_common_ids = find_n_most_common_ids(3, ids);
-    println!("multiplied ids: {:?}", most_common_ids);
+    println!("most common ids: {:?}", most_common_ids);
 
-    let result = ids.iter().product();
+    let result: u64 = most_common_ids.into_iter().map(u64::from).product();
     println!("result: {:?}", result);
 }
 
@@ -29,7 +29,26 @@ fn read_ids(content: String) -> Vec<u16> {
 }
 
 fn find_n_most_common_ids(n: u8, ids: Vec<u16>) -> Vec<u16> {
-    ids
+    let mut hash_map = HashMap::new();
+    for id in ids {
+        hash_map.entry(id).and_modify(|counter| *counter += 1).or_insert(1);
+    }
+
+    let mut sorted_ids = hash_map.into_iter().collect::<Vec<(u16, i32)>>();
+    sorted_ids.sort_by_key(|(_id, amount)| *amount);
+    sorted_ids.reverse();
+
+    let mut most_common_ids: Vec<u16> = vec!();
+    for index in 0..n {
+        let index: usize = index.into();
+        if index >= sorted_ids.len() {
+            continue;
+        }
+        let id: (u16, i32) = sorted_ids[index];
+        most_common_ids.push(id.0);
+    }
+    most_common_ids.sort();
+    most_common_ids
 }
 
 
