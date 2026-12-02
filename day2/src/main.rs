@@ -72,6 +72,10 @@ impl Map {
         }
         distance
     }
+
+    pub fn rearrange_instructions(&self, instructions: &[WAYPOINT]) -> Vec<WAYPOINT> {
+        vec!()
+    }
 }
 
 #[cfg(test)]
@@ -128,6 +132,46 @@ mod test {
         let mut map = Map::init(WAYPOINT::parse("roygbv"));
         let instructions = WAYPOINT::parse("vvvvvv");
         let expected_distance = 35;
+        let distance = map.get_distance(&instructions);
+        assert_eq!(expected_distance, distance);
+    }
+
+    // rearrange_instructions
+    #[test]
+    fn rearrange_instructions_1() {
+        let map = Map::init(WAYPOINT::parse("roygbv"));
+        let instructions = WAYPOINT::parse("rybryb");
+        let expected = WAYPOINT::parse("rrbbyy");
+        let result = map.rearrange_instructions(&instructions);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn rearrange_instructions_2() {
+        let map = Map::init(WAYPOINT::parse("roygbv"));
+        let instructions = WAYPOINT::parse("vrvbvg");
+        let expected = WAYPOINT::parse("rvvvbg");
+        let result = map.rearrange_instructions(&instructions);
+        assert_eq!(expected, result);
+    }
+
+    // part two
+    #[test]
+    fn get_distance_part_two_1() {
+        let mut map = Map::init(WAYPOINT::parse("roygbv"));
+        let instructions = WAYPOINT::parse("groovyyoyo");
+        let instructions = map.rearrange_instructions(&instructions);
+        let expected_distance = 55;
+        let distance = map.get_distance(&instructions);
+        assert_eq!(expected_distance, distance);
+    }
+
+    #[test]
+    fn get_distance_part_two_2() {
+        let mut map = Map::init(WAYPOINT::parse("roygbv"));
+        let instructions = WAYPOINT::parse("roygbvroygbvroygbv");
+        let instructions = map.rearrange_instructions(&instructions);
+        let expected_distance = 103;
         let distance = map.get_distance(&instructions);
         assert_eq!(expected_distance, distance);
     }
