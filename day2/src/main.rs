@@ -1,8 +1,20 @@
+use std::env;
+
 fn main() {
-    println!("Hello, world!");
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        eprintln!("Usage: {} <file_path>", args[0]);
+        std::process::exit(1);
+    }
+    let file_path = &args[1];
+    let file_content = std::fs::read_to_string(file_path).expect("Failed to read the file");
+    let instructions = WAYPOINT::parse(file_content.trim());
+    let mut map = Map::init(WAYPOINT::parse("roygbv"));
+    let distance = map.get_distance(&instructions);
+    println!("distance {:?}", distance);
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 enum WAYPOINT {
     Red,
     Orange,
@@ -28,7 +40,7 @@ impl WAYPOINT {
 
 struct Map {
     map: Vec<WAYPOINT>,
-    pos: u8
+    pos: usize
 }
 
 impl Map {
@@ -36,8 +48,29 @@ impl Map {
         Self { map, pos: 0 }
     }
 
-    pub fn get_distance(&mut self, instructions: &[WAYPOINT]) -> u8 {
-        0
+    pub fn get_distance(&mut self, instructions: &[WAYPOINT]) -> usize {
+        let mut distance: usize = 0;
+        for instruction in instructions {
+            let waypoints_right_of_current_pos = &self.map.clone()[self.pos..];
+            if let Some(position) = waypoints_right_of_current_pos.iter().position(|waypoint| waypoint == instruction) {
+                if position == 0 {
+                    distance += self.map.len();
+                } else {
+                    distance += position;
+                    self.pos += position;
+                    self.pos %= self.map.len();
+                }
+            } else {
+                let waypoints_left_of_current_pos = &self.map.clone()[..self.pos];
+                if let Some(position) = waypoints_left_of_current_pos.iter().position(|waypoint| waypoint == instruction) {
+                    distance += position + (self.map.len() - self.pos);
+                    self.pos = position;
+                } else {
+                    panic!("No waypoint found");
+                }
+            }
+        }
+        distance
     }
 }
 
