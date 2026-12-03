@@ -8,12 +8,8 @@ fn main() {
     }
     let file_path = &args[1];
     let file_content = std::fs::read_to_string(file_path).expect("Failed to read the file");
-    let forest: Vec<Vec<Cell>> = file_content
-        .trim()
-        .lines()
-        .map(Cell::from_line)
-        .collect();
-    let amount_of_squares = get_amount_of_squares(forest);
+    let forest = file_content.trim().lines().collect::<Vec<&str>>().to_forest();
+    let amount_of_squares = forest.get_amount_of_squares();
     println!("[PART1] amount of squares: {:?}", amount_of_squares);
 }
 
@@ -37,8 +33,30 @@ impl Cell {
     }
 }
 
-fn get_amount_of_squares(forest: Vec<Vec<Cell>>) -> usize {
-    0
+struct Forest {
+    cells: Vec<Vec<Cell>>
+}
+
+impl Forest {
+    fn from_lines<'a>(lines: impl IntoIterator<Item = &'a str>) -> Self {
+        Self {
+            cells: lines.into_iter().map(Cell::from_line).collect(),
+        }
+    }
+
+    pub fn get_amount_of_squares(&self) -> usize {
+        0
+    }
+}
+
+trait ToForest {
+    fn to_forest(self) -> Forest;
+}
+
+impl ToForest for Vec<&str> {
+    fn to_forest(self) -> Forest {
+        Forest::from_lines(self)
+    }
 }
 
 #[cfg(test)]
@@ -82,90 +100,90 @@ mod test {
     // get_amount_of_squares
     #[test]
     fn get_amound_of_squares_1_1() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             "#...#",
             ".....",
             ".....",
             ".....",
             "#...#"
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 1;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 
     #[test]
     fn get_amound_of_squares_1_2() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             ".#..#",
             ".....",
             ".....",
             ".#..#",
             ".....",
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 1;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 
     #[test]
     fn get_amound_of_squares_1_3() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             ".....",
             ".....",
             ".##..",
             ".##..",
             ".....",
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 1;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 
     #[test]
     fn get_amound_of_squares_1_4() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             "#.###",
             ".##.#",
             "##.##",
             ".#.#.",
             ".##.#",
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 1;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 
     #[test]
     fn get_amound_of_squares_2_1() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             "#..#",
             ".##.",
             ".##.",
             "#..#",
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 2;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 
     #[test]
     fn get_amound_of_squares_2_2() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             "#...#",
             ".....",
             "..#.#",
             ".....",
             "#.#.#",
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 2;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 
     #[test]
     fn get_amound_of_squares_2_3() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             "#...#..",
             ".......",
             "..#...#",
@@ -173,37 +191,37 @@ mod test {
             "#...#..",
             ".......",
             "..#...#",
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 2;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 
     #[test]
     fn get_amound_of_squares_5_1() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             "#.#.#",
             ".....",
             "#.#.#",
             ".....",
             "#.#.#",
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 5;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 
     #[test]
     fn get_amound_of_squares_30_1() {
-        let forest: Vec<Vec<Cell>> = vec! {
+        let forest = vec! {
             "#####",
             "#####",
             "#####",
             "#####",
             "#####",
-        }.into_iter().map(Cell::from_line).collect();
+        }.to_forest();
         let expected = 30;
-        let result = get_amount_of_squares(forest);
+        let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
 }
