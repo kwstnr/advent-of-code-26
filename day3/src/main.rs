@@ -8,6 +8,13 @@ fn main() {
     }
     let file_path = &args[1];
     let file_content = std::fs::read_to_string(file_path).expect("Failed to read the file");
+    let forest: Vec<Vec<Cell>> = file_content
+        .trim()
+        .lines()
+        .map(Cell::from_line)
+        .collect();
+    let amount_of_squares = get_amount_of_squares(forest);
+    println!("[PART1] amount of squares: {:?}", amount_of_squares);
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
