@@ -11,6 +11,9 @@ fn main() {
     let forest = file_content.trim().lines().collect::<Vec<&str>>().to_forest();
     let amount_of_squares = forest.get_amount_of_squares();
     println!("[PART1] amount of squares: {:?}", amount_of_squares);
+
+    let amount_of_squares_part_two = forest.get_amount_of_squares_part_two();
+    println!("[PART2] amount of squares: {:?}", amount_of_squares_part_two);
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -93,8 +96,75 @@ impl Forest {
     }
 
     pub fn get_amount_of_squares_part_two(&self) -> usize {
-        0
+        let mut squares = self.get_amount_of_squares();
+
+        let tree_coordinates = self.cells
+            .clone()
+            .into_iter()
+            .enumerate()
+            .map(|(row_index, row)| (
+                    row_index,
+                    row
+                        .iter()
+                        .enumerate()
+                        .filter(|(_column, cell)| **cell == Cell::Tree)
+                        .map(|(column, _tree)| column)
+                        .collect::<Vec<usize>>()
+                ))
+            .filter(|(_row_index, row)| !row.is_empty())
+            .flat_map(|(row_index, row)| row.into_iter().map(move |column| (row_index, column)))
+            .collect::<Vec<(usize, usize)>>();
+
+        squares += Forest::get_amount_of_squares_part_two_inner(tree_coordinates);
+        squares
     }
+
+    fn get_amount_of_squares_part_two_inner(tree_coordinates: Vec<(usize, usize)>) -> usize {
+        if tree_coordinates.len() <= 1 {
+            return 0;
+        }
+        let coordinates = match tree_coordinates.first() {
+            Some(coordinates) => coordinates,
+            None => panic!("unexpected empty vector")
+        };
+        let rest = tree_coordinates[1..].to_vec();
+
+        let mut squares = 0;
+
+        for other in rest.clone() {
+            let delta_x = coordinates.1 - other.1;
+            let delta_y = coordinates.0 - other.0;
+            let rest_without_other = rest.clone().into_iter().filter(|(y, x)| other.0 != *y && other.1 != *x).collect();
+            if Forest::has_pair_with_delta(rest_without_other, delta_x, delta_y) {
+                squares += 1;
+            }
+        }
+
+        squares += Self::get_amount_of_squares_part_two_inner(rest);
+
+        squares
+    }
+
+    fn has_pair_with_delta(tree_coordinates: Vec<(usize, usize)>, delta_x: usize, delta_y: usize) -> bool {
+        if tree_coordinates.len() <= 1 {
+            return false;
+        }
+        let coordinates = match tree_coordinates.first() {
+            Some(coordinates) => coordinates,
+            None => panic!("unexpected empty vector")
+        };
+
+        let rest = tree_coordinates[1..].to_vec();
+
+        let has_match = rest.iter().find(|(y, x)| coordinates.0 + delta_y == *y && coordinates.1 + delta_x == *x).is_some();
+
+        if has_match {
+            return true;
+        }
+
+        Self::has_pair_with_delta(rest, delta_x, delta_y)
+    }
+
 }
 
 trait ToForest {
