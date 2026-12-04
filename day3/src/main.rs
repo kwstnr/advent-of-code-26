@@ -354,7 +354,7 @@ mod test {
             "#...#",
         }.to_forest();
         let expected = 1;
-        let result = forest.get_amount_of_squares();
+        let result = forest.get_amount_of_squares_part_two();
         assert_eq!(expected, result);
     }
 
@@ -368,7 +368,7 @@ mod test {
             "...#.",
         }.to_forest();
         let expected = 1;
-        let result = forest.get_amount_of_squares();
+        let result = forest.get_amount_of_squares_part_two();
         assert_eq!(expected, result);
     }
 
@@ -382,7 +382,7 @@ mod test {
             "..#..",
         }.to_forest();
         let expected = 1;
-        let result = forest.get_amount_of_squares();
+        let result = forest.get_amount_of_squares_part_two();
         assert_eq!(expected, result);
     }
 
@@ -398,7 +398,7 @@ mod test {
             "..#....",
         }.to_forest();
         let expected = 1;
-        let result = forest.get_amount_of_squares();
+        let result = forest.get_amount_of_squares_part_two();
         assert_eq!(expected, result);
     }
 
@@ -414,7 +414,7 @@ mod test {
             "#..#..#",
         }.to_forest();
         let expected = 6;
-        let result = forest.get_amount_of_squares();
+        let result = forest.get_amount_of_squares_part_two();
         assert_eq!(expected, result);
     }
 
@@ -430,7 +430,7 @@ mod test {
             "....#..",
         }.to_forest();
         let expected = 6;
-        let result = forest.get_amount_of_squares();
+        let result = forest.get_amount_of_squares_part_two();
         assert_eq!(expected, result);
     }
 
@@ -444,7 +444,7 @@ mod test {
             ".##.#",
         }.to_forest();
         let expected = 5;
-        let result = forest.get_amount_of_squares();
+        let result = forest.get_amount_of_squares_part_two();
         assert_eq!(expected, result);
     }
 
@@ -460,7 +460,7 @@ mod test {
             "#######",
         }.to_forest();
         let expected = 196;
-        let result = forest.get_amount_of_squares();
+        let result = forest.get_amount_of_squares_part_two();
         assert_eq!(expected, result);
     }
 }
