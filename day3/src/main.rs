@@ -91,6 +91,10 @@ impl Forest {
 
         squares
     }
+
+    pub fn get_amount_of_squares_part_two(&self) -> usize {
+        0
+    }
 }
 
 trait ToForest {
@@ -265,6 +269,127 @@ mod test {
             "#####",
         }.to_forest();
         let expected = 30;
+        let result = forest.get_amount_of_squares();
+        assert_eq!(expected, result);
+    }
+    
+    // get_amount_of_squares_part_two
+    #[test]
+    fn get_amount_of_squares_part_two_1_1() {
+        let forest = vec! {
+            "#...#",
+            ".....",
+            ".....",
+            ".....",
+            "#...#",
+        }.to_forest();
+        let expected = 1;
+        let result = forest.get_amount_of_squares();
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_amount_of_squares_part_two_1_2() {
+        let forest = vec! {
+            ".#...",
+            "....#",
+            ".....",
+            "#....",
+            "...#.",
+        }.to_forest();
+        let expected = 1;
+        let result = forest.get_amount_of_squares();
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_amount_of_squares_part_two_1_3() {
+        let forest = vec! {
+            "..#..",
+            ".....",
+            "#...#",
+            ".....",
+            "..#..",
+        }.to_forest();
+        let expected = 1;
+        let result = forest.get_amount_of_squares();
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_amount_of_squares_part_two_1_4() {
+        let forest = vec! {
+            "....#..",
+            ".......",
+            "#......",
+            ".......",
+            "......#",
+            ".......",
+            "..#....",
+        }.to_forest();
+        let expected = 1;
+        let result = forest.get_amount_of_squares();
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_amount_of_squares_part_two_6_1() {
+        let forest = vec! {
+            "#..#..#",
+            ".......",
+            ".......",
+            "#..#..#",
+            ".......",
+            ".......",
+            "#..#..#",
+        }.to_forest();
+        let expected = 6;
+        let result = forest.get_amount_of_squares();
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_amount_of_squares_part_two_6_2() {
+        let forest = vec! {
+            "..#....",
+            "....#..",
+            ".#....#",
+            "...#...",
+            "#....#.",
+            "..#....",
+            "....#..",
+        }.to_forest();
+        let expected = 6;
+        let result = forest.get_amount_of_squares();
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_amount_of_squares_part_two_5_1() {
+        let forest = vec! {
+            "#.###",
+            ".##.#",
+            "##.##",
+            ".#.#.",
+            ".##.#",
+        }.to_forest();
+        let expected = 5;
+        let result = forest.get_amount_of_squares();
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_amount_of_squares_part_two_196_1() {
+        let forest = vec! {
+            "#######",
+            "#######",
+            "#######",
+            "#######",
+            "#######",
+            "#######",
+            "#######",
+        }.to_forest();
+        let expected = 196;
         let result = forest.get_amount_of_squares();
         assert_eq!(expected, result);
     }
