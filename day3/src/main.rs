@@ -66,6 +66,7 @@ impl Forest {
     }
 
     fn test(tree_coordinates: Vec<(usize, usize)>) -> usize {
+        println!("test called with tree_coordinates: {:?}", tree_coordinates);
         if tree_coordinates.len() <= 1 {
             return 0;
         }
@@ -74,14 +75,19 @@ impl Forest {
             None => panic!("unexpected empty vector")
         };
         let rest = tree_coordinates[1..].to_vec();
-        let horizontal_matches: Vec<(usize, usize)> = rest.clone().into_iter().filter(|(_y, x)| *x == coordinates.1).collect();
+        let horizontal_matches: Vec<(usize, usize)> = rest.clone().into_iter().filter(|(y, _x)| *y == coordinates.0).collect();
+        println!("horizontal_matches: {:?}", horizontal_matches);
 
         let mut squares = 0;
 
         for horizontal_match in horizontal_matches {
+            println!("looking for squares with horizontal_match: {:?}", horizontal_match);
             let delta_x = horizontal_match.1 - coordinates.1;
+            println!("delta_x = {:?}", delta_x);
             let vertical_contenders = rest.clone().into_iter().filter(|(y, _x)| *y == coordinates.0 + delta_x);
+            println!("vertical_contenders: {:?}", vertical_contenders);
             let actual_edges: Vec<(usize, usize)> = vertical_contenders.into_iter().filter(|(_y, x)| *x == coordinates.1 || *x == horizontal_match.1).collect();
+            println!("actual_edges: {:?}", actual_edges);
             if actual_edges.len() == 2 {
                 squares += 1;
             }
