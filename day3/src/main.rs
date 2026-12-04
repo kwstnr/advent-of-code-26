@@ -123,48 +123,26 @@ impl Forest {
         if tree_coordinates.len() <= 1 {
             return 0;
         }
-        let coordinates = match tree_coordinates.first() {
-            Some(coordinates) => coordinates,
-            None => panic!("unexpected empty vector")
-        };
-        let rest = tree_coordinates[1..].to_vec();
 
         let mut squares = 0;
 
-        for other in rest.clone() {
-            let delta_x = coordinates.1 as i32 - other.1 as i32;
-            let delta_y = coordinates.0 as i32 - other.0 as i32;
-            let rest_without_other = rest.clone().into_iter().filter(|(y, x)| other.0 != *y && other.1 != *x).collect();
-            if Forest::has_pair_with_delta(rest_without_other, delta_x, delta_y) {
+        let first = match tree_coordinates.first() {
+            Some(first) => first,
+            None => panic!("unexpected empty vector")
+        };
+        let rest = tree_coordinates[1..].to_vec();
+        let others_to_the_right: Vec<(usize, usize)> = rest.clone().into_iter().filter(|pos| pos.0 > first.0 && pos.1 > first.1).collect();
+        for other in others_to_the_right {
+            let delta = (other.0 - first.0, other.1 - first.1);
+            let third_point: Option<(usize, usize)> = rest.clone().into_iter().find(|(y, x)| *y == first.0 + delta.1  && *x as i32 == first.1 as i32 - delta.0 as i32);
+            if third_point.is_some() && rest.clone().into_iter().find(|pos| *pos == (third_point.unwrap().0 + delta.0, third_point.unwrap().1 + delta.1)).is_some() {
                 squares += 1;
             }
         }
 
         squares += Self::get_amount_of_squares_part_two_inner(rest);
-
         squares
     }
-
-    fn has_pair_with_delta(tree_coordinates: Vec<(usize, usize)>, delta_x: i32, delta_y: i32) -> bool {
-        if tree_coordinates.len() <= 1 {
-            return false;
-        }
-        let coordinates = match tree_coordinates.first() {
-            Some(coordinates) => coordinates,
-            None => panic!("unexpected empty vector")
-        };
-
-        let rest = tree_coordinates[1..].to_vec();
-
-        let has_match = rest.iter().find(|(y, x)| coordinates.0 as i32 + delta_y == *y as i32 && coordinates.1 as i32 + delta_x == *x as i32).is_some();
-
-        if has_match {
-            return true;
-        }
-
-        Self::has_pair_with_delta(rest, delta_x, delta_y)
-    }
-
 }
 
 trait ToForest {
