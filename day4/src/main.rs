@@ -40,3 +40,47 @@ fn get_minimum_number_of_instructions(partial_instruction: Vec<Instruction>) -> 
     0
 }
 
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn get_minimum_number_of_instructions_1() {
+        let instruction = Instruction::from_line("?rv");
+        let expected = 2;
+        let result = get_minimum_number_of_instructions(instruction);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_minimum_number_of_instructions_2() {
+        let instruction = Instruction::from_line("o??v???y");
+        let expected = 5;
+        let result = get_minimum_number_of_instructions(instruction);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_minimum_number_of_instructions_3() {
+        let instruction = Instruction::from_line("??bg?v??");
+        let expected = 4;
+        let result = get_minimum_number_of_instructions(instruction);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_minimum_number_of_instructions_4() {
+        let instruction = Instruction::from_line("??b?????");
+        let expected = 1;
+        let result = get_minimum_number_of_instructions(instruction);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_minimum_number_of_instructions_5() {
+        let instruction = Instruction::from_line("???");
+        let expected = 1;
+        let result = get_minimum_number_of_instructions(instruction);
+        assert_eq!(expected, result);
+    }
+}
