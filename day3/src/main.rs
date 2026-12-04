@@ -62,10 +62,10 @@ impl Forest {
             .flat_map(|(row_index, row)| row.into_iter().map(move |column| (row_index, column)))
             .collect::<Vec<(usize, usize)>>();
 
-        Forest::test(tree_coordinates)
+        Forest::get_amount_of_squares_inner(tree_coordinates)
     }
 
-    fn test(tree_coordinates: Vec<(usize, usize)>) -> usize {
+    fn get_amount_of_squares_inner(tree_coordinates: Vec<(usize, usize)>) -> usize {
         println!("test called with tree_coordinates: {:?}", tree_coordinates);
         if tree_coordinates.len() <= 1 {
             return 0;
@@ -93,7 +93,7 @@ impl Forest {
             }
         }
 
-        squares += Forest::test(rest);
+        squares += Forest::get_amount_of_squares_inner(rest);
 
         squares
     }
