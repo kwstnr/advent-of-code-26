@@ -132,8 +132,8 @@ impl Forest {
         let mut squares = 0;
 
         for other in rest.clone() {
-            let delta_x = coordinates.1 - other.1;
-            let delta_y = coordinates.0 - other.0;
+            let delta_x = coordinates.1 as i32 - other.1 as i32;
+            let delta_y = coordinates.0 as i32 - other.0 as i32;
             let rest_without_other = rest.clone().into_iter().filter(|(y, x)| other.0 != *y && other.1 != *x).collect();
             if Forest::has_pair_with_delta(rest_without_other, delta_x, delta_y) {
                 squares += 1;
@@ -145,7 +145,7 @@ impl Forest {
         squares
     }
 
-    fn has_pair_with_delta(tree_coordinates: Vec<(usize, usize)>, delta_x: usize, delta_y: usize) -> bool {
+    fn has_pair_with_delta(tree_coordinates: Vec<(usize, usize)>, delta_x: i32, delta_y: i32) -> bool {
         if tree_coordinates.len() <= 1 {
             return false;
         }
@@ -156,7 +156,7 @@ impl Forest {
 
         let rest = tree_coordinates[1..].to_vec();
 
-        let has_match = rest.iter().find(|(y, x)| coordinates.0 + delta_y == *y && coordinates.1 + delta_x == *x).is_some();
+        let has_match = rest.iter().find(|(y, x)| coordinates.0 as i32 + delta_y == *y as i32 && coordinates.1 as i32 + delta_x == *x as i32).is_some();
 
         if has_match {
             return true;
