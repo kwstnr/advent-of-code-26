@@ -45,7 +45,51 @@ impl Forest {
     }
 
     pub fn get_amount_of_squares(&self) -> usize {
-        0
+        let tree_coordinates = self.cells
+            .clone()
+            .into_iter()
+            .enumerate()
+            .map(|(row_index, row)| (
+                    row_index,
+                    row
+                        .iter()
+                        .enumerate()
+                        .filter(|(_column, cell)| **cell == Cell::Tree)
+                        .map(|(column, _tree)| column)
+                        .collect::<Vec<usize>>()
+                ))
+            .filter(|(_row_index, row)| !row.is_empty())
+            .flat_map(|(row_index, row)| row.into_iter().map(move |column| (row_index, column)))
+            .collect::<Vec<(usize, usize)>>();
+
+        Forest::test(tree_coordinates)
+    }
+
+    fn test(tree_coordinates: Vec<(usize, usize)>) -> usize {
+        if tree_coordinates.len() <= 1 {
+            return 0;
+        }
+        let coordinates = match tree_coordinates.first() {
+            Some(coordinates) => coordinates,
+            None => panic!("unexpected empty vector")
+        };
+        let rest = tree_coordinates[1..].to_vec();
+        let horizontal_matches: Vec<(usize, usize)> = rest.clone().into_iter().filter(|(_y, x)| *x == coordinates.1).collect();
+
+        let mut squares = 0;
+
+        for horizontal_match in horizontal_matches {
+            let delta_x = horizontal_match.1 - coordinates.1;
+            let vertical_contenders = rest.clone().into_iter().filter(|(y, _x)| *y == coordinates.0 + delta_x);
+            let actual_edges: Vec<(usize, usize)> = vertical_contenders.into_iter().filter(|(_y, x)| *x == coordinates.1 || *x == horizontal_match.1).collect();
+            if actual_edges.len() == 2 {
+                squares += 1;
+            }
+        }
+
+        squares += Forest::test(rest);
+
+        squares
     }
 }
 
