@@ -1,4 +1,5 @@
 use std::env;
+use std::collections::HashSet;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -55,7 +56,66 @@ impl Microwave {
     }
 
     pub fn get_sum_of_every_number_reachable_in_at_most_three_button_presses(&mut self) -> usize {
-        0
+        let single_button_instructions: Vec<Button> = self.button_set.clone();
+        let double_button_instructions: Vec<[Button; 2]> = self.button_set
+            .clone()
+            .iter()
+            .flat_map(|button| self.button_set
+                .iter()
+                .map(move |second_button| [button.clone(), second_button.clone()])
+                .collect::<Vec<[Button; 2]>>())
+            .collect();
+        let triple_button_instructions: Vec<[Button; 3]> = self.button_set
+            .clone()
+            .iter()
+            .flat_map(|first_button| self.button_set
+                .iter()
+                .flat_map(|second_button| self.button_set
+                    .iter()
+                    .map(|third_button| [first_button.clone(), second_button.clone(), third_button.clone()])
+                    .collect::<Vec<[Button; 3]>>())
+                .collect::<Vec<[Button; 3]>>())
+            .collect();
+        
+        let mut results: Vec<usize> = vec!();
+
+        for single_button_instruction in single_button_instructions {
+            self.press_button(&single_button_instruction);
+            results.push(self.display);
+            self.reset();
+        }
+        for instruction_set in double_button_instructions {
+            for button in instruction_set {
+                self.press_button(&button);
+            }
+            results.push(self.display);
+            self.reset();
+        }
+        for instruction_set in triple_button_instructions {
+            for button in instruction_set {
+                self.press_button(&button);
+            }
+            results.push(self.display);
+            self.reset();
+        }
+
+        dedup(&mut results);
+
+        results.iter().sum()
+    }
+}
+fn dedup(v: &mut Vec<usize>) {
+    let mut set = HashSet::new();
+    let mut indices = Vec::new();
+
+    for i in 0..v.len() {
+        if !set.insert(v[i]){
+            indices.push(i);
+        }
+    }
+
+    for (pos, e) in indices.iter().enumerate() {
+        v.remove(*e - pos);
     }
 }
 
