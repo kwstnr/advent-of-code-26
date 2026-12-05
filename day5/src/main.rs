@@ -1,5 +1,7 @@
 use std::env;
 
+use crate::Button::Multiply;
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
@@ -16,7 +18,10 @@ trait ToMicrowave {
 
 impl ToMicrowave for &str {
     fn to_microwave(self) -> Microwave {
-        panic!("not implemented yet");
+        let content = self.trim();
+        let split = content.split(' ');
+        let button_set: Vec<Button> = split.map(Button::from_slice).collect();
+        Microwave::init(button_set)
     }
 }
 
@@ -50,13 +55,27 @@ impl Button {
         match content {
             "bksp" => Button::Backspace,
             "oct" => Button::Octal,
-            _ => panic!("unexpected button content")
+            num if num.starts_with('*') => Button::Multiply(num.replace('*', "").parse().expect("Number expected")),
+            num if num.starts_with('/') => Button::Divide(num.replace('/', "").parse().expect("Number expected")),
+            replace if replace.contains('-') => {
+                let cleaned = replace.replace("->", " ");
+                let numbers: Vec<usize> = cleaned.split(' ').map(|num| num.parse().expect("Number expected")).collect();
+                if numbers.len() != 2 {
+                    panic!("unexpected amount of numbers in replace content");
+                }
+                Button::Replace(numbers[0], numbers[1])
+            },
+            num => num
+                .parse::<usize>()
+                .map(Button::Append)
+                .expect("unexpected button content"),
         }
     }
 
     // slice in format [x] where x is the expe
-    fn from_slice(slice: &str) -> Self {
-        panic!("not implemented")
+    pub fn from_slice(slice: &str) -> Self {
+        let stripped_slice = slice.replace(['[', ']'], "");
+        Self::from_content(&stripped_slice)
     }
 }
 
