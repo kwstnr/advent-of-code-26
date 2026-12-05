@@ -8,6 +8,9 @@ fn main() {
     }
     let file_path = &args[1];
     let file_content = std::fs::read_to_string(file_path).expect("Failed to read the file");
+    let mut microwave = file_content.to_microwave();
+    let result = microwave.get_sum_of_every_number_reachable_in_at_most_three_button_presses();
+    println!("[PART 1] {:?}", result);
 }
 
 trait ToMicrowave {
@@ -34,6 +37,25 @@ impl Microwave {
             display: 0,
             button_set,
         }
+    }
+
+    pub fn get_value(&self) -> usize {
+        self.display
+    }
+
+    pub fn reset(&mut self) {
+        self.display = 0;
+    }
+
+    pub fn press_button(&mut self, button: &Button) {
+        if self.button_set.iter().find(|registered_button| *registered_button == button).is_none() {
+            panic!("button not in button_set");
+        }
+        self.display = button.apply(self.display);
+    }
+
+    pub fn get_sum_of_every_number_reachable_in_at_most_three_button_presses(&mut self) -> usize {
+        0
     }
 }
 
@@ -271,6 +293,16 @@ mod test {
         let button = Button::Backspace;
         let expected: usize = 156;
         let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    // get_sum_of_every_number_reachable_in_at_most_three_button_presses
+    #[test]
+    fn get_sum_test() {
+        let instruction_set = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+        let mut microwave = instruction_set.to_microwave();
+        let expected = 4268;
+        let result = microwave.get_sum_of_every_number_reachable_in_at_most_three_button_presses();
         assert_eq!(expected, result);
     }
 }
