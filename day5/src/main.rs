@@ -1,7 +1,5 @@
 use std::env;
 
-use crate::Button::Multiply;
-
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
@@ -26,15 +24,17 @@ impl ToMicrowave for &str {
 }
 
 struct Microwave {
-    display: String,
-    button_set: Vec<Button>
+    display: usize,
+    button_set: Vec<Button>,
+    is_octal: bool
 }
 
 impl Microwave {
     pub fn init(button_set: Vec<Button>) -> Self {
         Self {
-            display: String::from("0"),
-            button_set
+            display: 0,
+            button_set,
+            is_octal: false
         }
     }
 }
