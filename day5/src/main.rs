@@ -231,6 +231,15 @@ mod test {
     }
 
     #[test]
+    fn apply_append_3() {
+        let value: usize = 9000;
+        let button = Button::Append(5);
+        let expected: usize = 9000;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
     fn apply_multiply_1() {
         let value: usize = 0;
         let button = Button::Multiply(5);
@@ -244,6 +253,24 @@ mod test {
         let value: usize = 5;
         let button = Button::Multiply(5);
         let expected: usize = 25;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_multiply_3() {
+        let value: usize = 4096;
+        let button = Button::Multiply(2);
+        let expected: usize = 8192;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_multiply_4() {
+        let value: usize = 8192;
+        let button = Button::Multiply(2);
+        let expected: usize = 8192;
         let result = button.apply(value);
         assert_eq!(expected, result);
     }
