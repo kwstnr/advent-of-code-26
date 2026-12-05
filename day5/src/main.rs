@@ -26,7 +26,6 @@ impl ToMicrowave for &str {
 struct Microwave {
     display: usize,
     button_set: Vec<Button>,
-    is_octal: bool
 }
 
 impl Microwave {
@@ -34,7 +33,6 @@ impl Microwave {
         Self {
             display: 0,
             button_set,
-            is_octal: false
         }
     }
 }
@@ -77,6 +75,20 @@ impl Button {
         let stripped_slice = slice.replace(['[', ']'], "");
         Self::from_content(&stripped_slice)
     }
+
+    pub fn apply(&self, value: usize) -> usize {
+        match self {
+            Self::Append(num) if value == 0 => *num,
+            Self::Append(num) => value * 10 + num,
+            Self::Multiply(num) => value * num,
+            Self::Divide(num) => value / num,
+            Self::Replace(a, b) => value.to_string().replace(&a.to_string(), &b.to_string()).parse().expect("Something weird happened"),
+            Self::Octal => format!("{value:o}")
+                .parse::<usize>()
+                .expect("octal display does not fit in usize"),
+            Self::Backspace => value / 10
+        }
+    }
 }
 
 #[cfg(test)]
@@ -115,5 +127,150 @@ mod test {
         );
         let microwave = input.to_microwave();
         assert_eq!(expected_button_set, microwave.button_set);
+    }
+
+    // Button::apply
+    #[test]
+    fn apply_append_1() {
+        let value: usize = 0;
+        let button = Button::Append(5);
+        let expected: usize = 5;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_append_2() {
+        let value: usize = 5;
+        let button = Button::Append(5);
+        let expected: usize = 55;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_multiply_1() {
+        let value: usize = 0;
+        let button = Button::Multiply(5);
+        let expected: usize = 0;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_multiply_2() {
+        let value: usize = 5;
+        let button = Button::Multiply(5);
+        let expected: usize = 25;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_divide_1() {
+        let value: usize = 0;
+        let button = Button::Divide(5);
+        let expected: usize = 0;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_divide_2() {
+        let value: usize = 25;
+        let button = Button::Divide(5);
+        let expected: usize = 5;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_divide_3() {
+        let value: usize = 7;
+        let button = Button::Divide(3);
+        let expected: usize = 2;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_replace_1() {
+        let value: usize = 101;
+        let button = Button::Replace(1, 8);
+        let expected: usize = 808;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_replace_2() {
+        let value: usize = 0;
+        let button = Button::Replace(0, 8);
+        let expected: usize = 8;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_replace_3() {
+        let value: usize = 808;
+        let button = Button::Replace(8, 0);
+        let expected: usize = 0;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_octal_1() {
+        let value: usize = 123;
+        let button = Button::Octal;
+        let expected: usize = 173;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_octal_2() {
+        let value: usize = 173;
+        let button = Button::Octal;
+        let expected: usize = 255;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_backspace_1() {
+        let value: usize = 0;
+        let button = Button::Backspace;
+        let expected: usize = 0;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_backspace_2() {
+        let value: usize = 5;
+        let button = Button::Backspace;
+        let expected: usize = 0;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_backspace_3() {
+        let value: usize = 15;
+        let button = Button::Backspace;
+        let expected: usize = 1;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn apply_backspace_4() {
+        let value: usize = 1567;
+        let button = Button::Backspace;
+        let expected: usize = 156;
+        let result = button.apply(value);
+        assert_eq!(expected, result);
     }
 }
