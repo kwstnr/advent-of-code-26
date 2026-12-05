@@ -12,7 +12,7 @@ fn main() {
 
     // Part 1
     let total_minimum_number_of_instructions: usize = instructions.into_iter().map(ToNumberOfInstructions::to_minimum_number_of_instructions).sum();
-    println!("[PART 1] result {:?}", total_minimum_number_of_instructions);
+    println!("[PART1] {:?}", total_minimum_number_of_instructions);
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,9 +51,7 @@ trait ToNumberOfInstructions {
 
 impl ToNumberOfInstructions for Vec<Instruction> {
     fn to_minimum_number_of_instructions(self) -> usize {
-        println!("original: {:?}", self);
         for repetition_length in 1..self.len() {
-            println!("looking at repetition_length {:?}", repetition_length);
             let mut needed_instructions_and_normalized_positions: Vec<(usize, Instruction)> = self
                 .clone()
                 .into_iter()
@@ -63,16 +61,12 @@ impl ToNumberOfInstructions for Vec<Instruction> {
                 .map(|(position, instruction)| (position % repetition_length, instruction))
                 .collect();
             needed_instructions_and_normalized_positions.sort_by_key(|(position, _instruction)| *position);
-            println!("needed_instructions_and_normalized_positions {:?}", needed_instructions_and_normalized_positions);
             if has_pair_with_other_index(&needed_instructions_and_normalized_positions) {
-                println!("doesn't fit");
                 continue;
             }
 
-            println!("FOUND");
             return repetition_length;
         }
-        println!("Returning length {:?}", self.len());
         self.len()
     }
 }
@@ -86,7 +80,7 @@ fn has_pair_with_other_index(indexes: &[(usize, Instruction)]) -> bool {
         None => panic!("unexpected empty vector")
     };
     let rest = indexes[1..].to_vec();
-    let has_match = rest.iter().find(|(index, instruction)| (first_instruction == instruction && first_index != index) || (index == first_index && instruction != first_instruction)).is_some();
+    let has_match = rest.iter().find(|(index, instruction)| index == first_index && instruction != first_instruction).is_some();
     if has_match {
         return has_match;
     }
