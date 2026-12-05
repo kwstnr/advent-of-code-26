@@ -11,8 +11,13 @@ fn main() {
     let instructions: Vec<Vec<Instruction>> = file_content.lines().map(Instruction::from_line).collect();
 
     // Part 1
-    let total_minimum_number_of_instructions: usize = instructions.into_iter().map(ToNumberOfInstructions::to_minimum_number_of_instructions).sum();
+    let total_minimum_number_of_instructions: usize = instructions.clone().into_iter().map(ToNumberOfInstructions::to_minimum_number_of_instructions).sum();
     println!("[PART1] {:?}", total_minimum_number_of_instructions);
+
+    // Part 2
+    let combined_instructions: Vec<Instruction> = instructions.into_iter().flatten().collect();
+    let minimum_number_of_instructions: usize = combined_instructions.to_minimum_number_of_instructions();
+    println!("[PART2] {:?}", minimum_number_of_instructions);
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -137,6 +142,14 @@ mod test {
     fn get_minimum_number_of_instructions_6() {
         let instructions = Instruction::from_line("?roygbv");
         let expected = 6;
+        let result = instructions.to_minimum_number_of_instructions();
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn get_minimum_number_of_instructions_7() {
+        let instructions = Instruction::from_line("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r");
+        let expected = 16;
         let result = instructions.to_minimum_number_of_instructions();
         assert_eq!(expected, result);
     }
