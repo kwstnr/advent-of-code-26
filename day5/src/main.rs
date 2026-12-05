@@ -159,7 +159,7 @@ impl Button {
     }
 
     pub fn apply(&self, value: usize) -> usize {
-        match self {
+        let result = match self {
             Self::Append(num) if value == 0 => *num,
             Self::Append(num) => value * 10 + num,
             Self::Multiply(num) => value * num,
@@ -169,7 +169,12 @@ impl Button {
                 .parse::<usize>()
                 .expect("octal display does not fit in usize"),
             Self::Backspace => value / 10
+        };
+
+        if result / 10000 > 0 {
+            return value;
         }
+        result
     }
 }
 
