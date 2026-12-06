@@ -56,6 +56,10 @@ impl Microwave {
         }
         seen_values.iter().sum()
     }
+
+    pub fn get_sum_of_every_number_reachable(&mut self) -> usize {
+        0
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -329,11 +333,21 @@ mod test {
 
     // get_sum_of_every_number_reachable_in_at_most_three_button_presses
     #[test]
-    fn get_sum_test() {
+    fn get_sum_test_part_1() {
         let instruction_set = "[9] [*9] [/2] [1->9] [oct] [bksp]";
         let mut microwave = instruction_set.to_microwave();
         let expected = 4268;
         let result = microwave.get_sum_of_every_number_reachable_in_at_most_three_button_presses();
+        assert_eq!(expected, result);
+    }
+
+    // get_sum_of_every_number_reachable
+    #[test]
+    fn get_sum_test_part_2() {
+        let instruction_set = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+        let mut microwave = instruction_set.to_microwave();
+        let expected = 35332647;
+        let result = microwave.get_sum_of_every_number_reachable();
         assert_eq!(expected, result);
     }
 }
