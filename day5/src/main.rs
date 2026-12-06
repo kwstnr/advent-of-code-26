@@ -41,11 +41,16 @@ impl Microwave {
     pub fn get_sum_of_every_number_reachable_in_at_most_three_button_presses(&mut self) -> usize {
         let mut seen_values: HashSet<usize> = HashSet::new();
         seen_values.insert(0);
+        let mut values_seen_in_previous_round: HashSet<usize> = seen_values.clone();
         for _ in 0..3 {
-            for seen_value in seen_values.clone() {
+            let values_seen_in_previous_round_inner = values_seen_in_previous_round.clone();
+            values_seen_in_previous_round.clear();
+            for seen_value in values_seen_in_previous_round_inner {
                 self.button_set.iter().for_each(|button| {
                     let new_value = button.apply(seen_value);
-                    seen_values.insert(new_value);
+                    if seen_values.insert(new_value) {
+                        values_seen_in_previous_round.insert(new_value);
+                    }
                 })
             }
         }
