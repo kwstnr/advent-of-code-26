@@ -12,6 +12,9 @@ fn main() {
     let mut microwave = file_content.to_microwave();
     let result = microwave.get_sum_of_every_number_reachable_in_at_most_three_button_presses();
     println!("[PART 1] {:?}", result);
+
+    let result = microwave.get_sum_of_every_number_reachable();
+    println!("[PART 2] {:?}", result);
 }
 
 trait ToMicrowave {
@@ -58,7 +61,28 @@ impl Microwave {
     }
 
     pub fn get_sum_of_every_number_reachable(&mut self) -> usize {
-        0
+        let mut seen_values: HashSet<usize> = HashSet::new();
+        seen_values.insert(0);
+        let mut new_value_discovered = true;
+        let mut values_seen_in_previous_round = seen_values.clone();
+
+        while new_value_discovered {
+            let values_seen_in_previous_round_inner = values_seen_in_previous_round.clone();
+            values_seen_in_previous_round.clear();
+            let mut new_value_discovered_inner = false;
+            for seen_value in values_seen_in_previous_round_inner {
+                self.button_set.iter().for_each(|button| {
+                    let new_value = button.apply(seen_value);
+                    if seen_values.insert(new_value) {
+                        values_seen_in_previous_round.insert(new_value);
+                        new_value_discovered_inner = true;
+                    }
+                })
+            }
+            new_value_discovered = new_value_discovered_inner;
+        }
+
+        seen_values.iter().sum()
     }
 }
 
