@@ -19,9 +19,9 @@ fn main() {
 
     // part 2
     let coordinates = vec!(
-        Coordinate { number: 1, x: 47, y: 30 },
-        Coordinate { number: 2, x: 29, y: 59 },
-        Coordinate { number: 3, x: 56, y: 35 },
+        (1, Coordinate { x: 47, y: 30 }),
+        (2, Coordinate { x: 29, y: 59 }),
+        (3, Coordinate { x: 56, y: 35 }),
     );
     let mut structured_grid = grid.to_structured_grid();
     structured_grid.rotate(coordinates);
@@ -40,12 +40,12 @@ struct Grid {
 }
 
 struct StructuredGrid {
+    // TODO: origin: Coordinate -> will be set when rotating
     lights: Vec<Vec<usize>>
 }
 
 #[derive(Debug, PartialEq, Eq)]
 struct Coordinate {
-    number: usize,
     x: usize,
     y: usize,
 }
@@ -107,7 +107,7 @@ impl Grid {
 }
 
 impl StructuredGrid {
-    pub fn rotate(&mut self, coordinates: Vec<Coordinate>) {
+    pub fn rotate(&mut self, coordinates: Vec<(usize, Coordinate)>) {
         panic!("not implemented")
     }
 
@@ -360,9 +360,9 @@ mod tests {
             "8-3",
         );
         let coordinates = vec!(
-            Coordinate { number: 1, x: 11, y: 20 },
-            Coordinate { number: 2, x: 10, y: 22 },
-            Coordinate { number: 3, x: 12, y: 20 },
+            (1, Coordinate { x: 11, y: 20 }),
+            (2, Coordinate { x: 10, y: 22 }),
+            (3, Coordinate { x: 12, y: 20 }),
         );
         let grid = lines.to_grid();
         let expected = vec!(
@@ -389,13 +389,12 @@ mod tests {
             "8-3",
         );
         let coordinates = vec!(
-            Coordinate { number: 1, x: 11, y: 20 },
-            Coordinate { number: 2, x: 10, y: 22 },
-            Coordinate { number: 3, x: 12, y: 20 },
+            (1, Coordinate { x: 11, y: 20 }),
+            (2, Coordinate { x: 10, y: 22 }),
+            (3, Coordinate { x: 12, y: 20 }),
         );
         let grid = lines.to_grid();
         let expected = Coordinate {
-            number: 7,
             x: 12,
             y: 22
         };
