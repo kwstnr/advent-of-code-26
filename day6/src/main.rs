@@ -1,3 +1,238 @@
+use std::env;
+use std::collections::HashMap;
+
 fn main() {
-    println!("Hello, world!");
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        eprintln!("Usage: {} <file_path>", args[0]);
+        std::process::exit(1);
+    }
+    let file_path = &args[1];
+    let file_content = std::fs::read_to_string(file_path).expect("Failed to read the file");
+    let grid = file_content.trim().lines().collect::<Vec<&str>>().to_grid();
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct Light {
+    number: usize,
+    neighbours: Vec<usize>
+}
+
+struct Grid {
+    lights: Vec<Light>
+}
+
+trait ToLight {
+    fn to_light(self) -> Vec<Light>;
+}
+
+trait ToGrid {
+    fn to_grid(self) -> Grid;
+}
+
+impl Light {
+    pub fn combine(lights: Vec<Light>) -> Vec<Light> {
+        let mut by_number: HashMap<usize, Vec<usize>> = HashMap::new();
+
+        for light in lights {
+            by_number.entry(light.number).or_insert(vec!()).extend(light.neighbours);
+        }
+
+        by_number
+            .into_iter()
+            .map(|(number, neighbours)| Light { number, neighbours })
+            .collect()
+    }
+}
+
+impl ToLight for &str {
+    fn to_light(self) -> Vec<Light> {
+        let split: Vec<&str> = self.split('-').collect();        
+        let num: usize = split.first().expect("light num not found").parse().expect("light num could not be parsed");
+        let others: Vec<usize> = split[1..]
+            .iter()
+            .flat_map(|group| group.split(','))
+            .map(|other| other.parse().expect("other could not be parsed"))
+            .collect();
+
+        let mut lights: Vec<Light> = others
+            .iter()
+            .map(|other| Light {
+                number: *other,
+                neighbours: vec!(num)
+            })
+            .collect();
+        lights.push(Light {
+            number: num,
+            neighbours: others.clone()
+        });
+
+        lights
+    }
+}
+
+impl ToGrid for Vec<&str> {
+    fn to_grid(self) -> Grid {
+        Grid {
+            lights: Light::combine(self
+                .into_iter()
+                .flat_map(ToLight::to_light)
+                .collect())
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_same_lights(mut expected: Vec<Light>, mut result: Vec<Light>) {
+        for lights in [&mut expected, &mut result] {
+            for light in lights.iter_mut() {
+                light.neighbours.sort_unstable();
+            }
+            lights.sort_unstable_by(|a, b| {
+                (a.number, &a.neighbours).cmp(&(b.number, &b.neighbours))
+            });
+        }
+        assert_eq!(expected, result);
+    }
+
+    // ToLight
+    #[test]
+    fn to_light_1() {
+        let str = "7-8";
+        let expected = vec!(
+            Light {
+                number: 7,
+                neighbours: vec!(8)
+            },
+            Light {
+                number: 8,
+                neighbours: vec!(7)
+            },
+        );
+        let result = str.to_light();
+        assert_same_lights(expected, result);
+    }
+
+    #[test]
+    fn to_light_2() {
+        let str = "5-7,6,2";
+        let expected = vec!(
+            Light {
+                number: 5,
+                neighbours: vec!(7, 6, 2)
+            },
+            Light {
+                number: 7,
+                neighbours: vec!(5)
+            },
+            Light {
+                number: 6,
+                neighbours: vec!(5)
+            },
+            Light {
+                number: 2,
+                neighbours: vec!(5)
+            },
+        );
+        let result = str.to_light();
+        assert_same_lights(expected, result);
+    }
+
+    // ToGrid
+    #[test]
+    fn to_grid() {
+        let lines = vec!(
+            "7-8",
+            "6-9,8",
+            "1-4,6",
+            "5-7,6,2",
+            "9-2,4",
+            "3-1",
+            "8-3",
+        );
+        let expected = Grid {
+            lights: vec!(
+                Light {
+                    number: 4,
+                    neighbours: vec!(9,1),
+                },
+                Light {
+                    number: 9,
+                    neighbours: vec!(4,6,2)
+                },
+                Light {
+                    number: 2,
+                    neighbours: vec!(9, 5)
+                },
+                Light {
+                    number: 1,
+                    neighbours: vec!(4,6,3),
+                },
+                Light {
+                    number: 6,
+                    neighbours: vec!(1,9,5,8),
+                },
+                Light {
+                    number: 5,
+                    neighbours: vec!(6,2,7),
+                },
+                Light {
+                    number: 3,
+                    neighbours: vec!(1,8),
+                },
+                Light {
+                    number: 8,
+                    neighbours: vec!(3,6,7),
+                },
+                Light {
+                    number: 7,
+                    neighbours: vec!(8,5),
+                },
+            )
+        };
+        let result = lines.to_grid();
+        assert_same_lights(expected.lights, result.lights);
+    }
+
+    // Light::combine
+    #[test]
+    fn combine_1() {
+        let input = vec!(
+            Light {
+                number: 5,
+                neighbours: vec!(2)
+            },
+            Light {
+                number: 2,
+                neighbours: vec!(5)
+            },
+            Light {
+                number: 2,
+                neighbours: vec!(9)
+            },
+            Light {
+                number: 9,
+                neighbours: vec!(2)
+            },
+        );
+        let expected = vec!(
+            Light {
+                number: 2,
+                neighbours: vec!(5, 9)
+            },
+            Light {
+                number: 5,
+                neighbours: vec!(2)
+            },
+            Light {
+                number: 9,
+                neighbours: vec!(2)
+            },
+        );
+        let result = Light::combine(input);
+        assert_same_lights(expected, result);
+    }
 }
