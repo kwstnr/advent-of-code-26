@@ -10,6 +10,9 @@ fn main() {
     let file_path = &args[1];
     let file_content = std::fs::read_to_string(file_path).expect("Failed to read the file");
     let grid = file_content.trim().lines().collect::<Vec<&str>>().to_grid();
+
+    let center = grid.find_center();
+    println!("[PART 1] {:?}", center);
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -42,6 +45,12 @@ impl Light {
             .into_iter()
             .map(|(number, neighbours)| Light { number, neighbours })
             .collect()
+    }
+}
+
+impl Grid {
+    pub fn find_center(&self) -> usize {
+        0
     }
 }
 
@@ -234,5 +243,23 @@ mod tests {
         );
         let result = Light::combine(input);
         assert_same_lights(expected, result);
+    }
+
+    // Grid::find_center
+    #[test]
+    fn find_center() {
+        let lines = vec!(
+            "7-8",
+            "6-9,8",
+            "1-4,6",
+            "5-7,6,2",
+            "9-2,4",
+            "3-1",
+            "8-3",
+        );
+        let grid = lines.to_grid();
+        let expected = 6;
+        let result = grid.find_center();
+        assert_eq!(expected, result);
     }
 }
