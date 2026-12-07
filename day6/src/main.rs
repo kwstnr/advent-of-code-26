@@ -1,3 +1,6 @@
+// TODO: refactor coordinate to only contain x and y and coordinates vector to be a tuple of usize
+// and coordinate
+
 use std::env;
 use std::collections::{HashMap, HashSet};
 
@@ -13,6 +16,17 @@ fn main() {
 
     let center = grid.find_center();
     println!("[PART 1] {:?}", center);
+
+    // part 2
+    let coordinates = vec!(
+        Coordinate { number: 1, x: 47, y: 30 },
+        Coordinate { number: 2, x: 29, y: 59 },
+        Coordinate { number: 3, x: 56, y: 35 },
+    );
+    let mut structured_grid = grid.to_structured_grid();
+    structured_grid.rotate(coordinates);
+    let result = structured_grid.find_coordinate(2026);
+    println!("[PART 2] {:?}", (result.x, result.y));
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -23,6 +37,17 @@ struct Light {
 
 struct Grid {
     lights: Vec<Light>
+}
+
+struct StructuredGrid {
+    lights: Vec<Vec<usize>>
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct Coordinate {
+    number: usize,
+    x: usize,
+    y: usize,
 }
 
 trait ToLight {
@@ -71,6 +96,23 @@ impl Grid {
         };
 
         inner_grid.find_center()
+    }
+
+    pub fn to_structured_grid(&self) -> StructuredGrid {
+        let width = self.lights.len();
+        let center = width - (width / 2);
+
+        panic!("not_implemented");
+    }
+}
+
+impl StructuredGrid {
+    pub fn rotate(&mut self, coordinates: Vec<Coordinate>) {
+        panic!("not implemented")
+    }
+
+    pub fn find_coordinate(&self, number: usize) -> Coordinate {
+        panic!("not implemented");
     }
 }
 
@@ -280,6 +322,86 @@ mod tests {
         let grid = lines.to_grid();
         let expected = 6;
         let result = grid.find_center();
+        assert_eq!(expected, result);
+    }
+
+    // Grid::to_structured_grid
+    #[test]
+    fn to_structured_grid() {
+        let lines = vec!(
+            "7-8",
+            "6-9,8",
+            "1-4,6",
+            "5-7,6,2",
+            "9-2,4",
+            "3-1",
+            "8-3",
+        );
+        let grid = lines.to_grid();
+        let expected = vec!(
+            vec!(4,9,2),
+            vec!(1,6,5),
+            vec!(3,8,7),
+        );
+        let result = grid.to_structured_grid().lights;
+        assert_eq!(expected, result);
+    }
+
+    // StructuredGrid::rotate
+    #[test]
+    fn rotate() {
+        let lines = vec!(
+            "7-8",
+            "6-9,8",
+            "1-4,6",
+            "5-7,6,2",
+            "9-2,4",
+            "3-1",
+            "8-3",
+        );
+        let coordinates = vec!(
+            Coordinate { number: 1, x: 11, y: 20 },
+            Coordinate { number: 2, x: 10, y: 22 },
+            Coordinate { number: 3, x: 12, y: 20 },
+        );
+        let grid = lines.to_grid();
+        let expected = vec!(
+            vec!(4,9,2),
+            vec!(1,6,5),
+            vec!(3,8,7),
+        );
+        let mut structured_grid = grid.to_structured_grid();
+        structured_grid.rotate(coordinates);
+        let result = structured_grid.lights;
+        assert_eq!(expected, result);
+    }
+
+    // StructuredGrid::find_coordinate
+    #[test]
+    fn find_coordinate() {
+        let lines = vec!(
+            "7-8",
+            "6-9,8",
+            "1-4,6",
+            "5-7,6,2",
+            "9-2,4",
+            "3-1",
+            "8-3",
+        );
+        let coordinates = vec!(
+            Coordinate { number: 1, x: 11, y: 20 },
+            Coordinate { number: 2, x: 10, y: 22 },
+            Coordinate { number: 3, x: 12, y: 20 },
+        );
+        let grid = lines.to_grid();
+        let expected = Coordinate {
+            number: 7,
+            x: 12,
+            y: 22
+        };
+        let mut structured_grid = grid.to_structured_grid();
+        structured_grid.rotate(coordinates);
+        let result = structured_grid.find_coordinate(7);
         assert_eq!(expected, result);
     }
 }
