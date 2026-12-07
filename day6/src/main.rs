@@ -1,5 +1,5 @@
 use std::env;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -15,7 +15,7 @@ fn main() {
     println!("[PART 1] {:?}", center);
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 struct Light {
     number: usize,
     neighbours: Vec<usize>
@@ -50,7 +50,27 @@ impl Light {
 
 impl Grid {
     pub fn find_center(&self) -> usize {
-        0
+        if self.lights.len() == 1 {
+            return self.lights[0].number;
+        }
+        let border_numbers: HashSet<usize> = self.lights
+            .iter()
+            .filter(|light| light.neighbours.len() < 4)
+            .map(|light| light.number)
+            .collect();
+        let inner_grid = Self {
+            lights: self.lights
+                .clone()
+                .into_iter()
+                .filter(|light| !border_numbers.contains(&light.number))
+                .map(|light| Light {
+                    number: light.number,
+                    neighbours: light.neighbours.into_iter().filter(|neighbour| !border_numbers.contains(neighbour)).collect()
+                })
+            .collect()
+        };
+
+        inner_grid.find_center()
     }
 }
 
