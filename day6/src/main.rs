@@ -44,7 +44,7 @@ struct StructuredGrid {
     lights: Vec<Vec<usize>>
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 struct Coordinate {
     x: usize,
     y: usize,
@@ -64,6 +64,10 @@ trait ToLight {
 
 trait ToGrid {
     fn to_grid(self) -> Grid;
+}
+
+trait ToVectors {
+    fn to_vectors(self) -> Vec<Vector>;
 }
 
 impl Light {
@@ -387,6 +391,7 @@ impl Grid {
 
 impl StructuredGrid {
     pub fn rotate(&mut self, coordinates: Vec<(usize, Coordinate)>) {
+
         panic!("not implemented")
     }
 
@@ -456,6 +461,15 @@ impl ToGrid for Vec<&str> {
                 .flat_map(ToLight::to_light)
                 .collect())
         }
+    }
+}
+
+impl ToVectors for Vec<(usize, Coordinate)> {
+    fn to_vectors(self) -> Vec<Vector> {
+        self
+            .windows(2)
+            .map(|pair| Vector::from_coordinates(pair[0].0, pair[0].1.clone(), pair[1].0, pair[1].1.clone()))
+            .collect()
     }
 }
 
@@ -761,6 +775,32 @@ mod tests {
             y: -1,
         };
         let result = Vector::from_coordinates(origin_num, origin_coordinate, dest_num, dest_coordinate);
+        assert_eq!(expected, result);
+    }
+
+    // to_vectors
+    #[test]
+    fn to_vectors() {
+        let coordinates: Vec<(usize, Coordinate)> = vec!(
+            (1, Coordinate { x: 11, y: 20 }),
+            (2, Coordinate { x: 10, y: 22 }),
+            (3, Coordinate { x: 12, y: 20 }),
+        );
+        let expected: Vec<Vector> = vec!(
+            Vector {
+                origin: 1,
+                dest: 2,
+                x: -1,
+                y: 2,
+            },
+            Vector {
+                origin: 2,
+                dest: 3,
+                x: 2,
+                y: -2,
+            },
+        );
+        let result = coordinates.to_vectors();
         assert_eq!(expected, result);
     }
 }
