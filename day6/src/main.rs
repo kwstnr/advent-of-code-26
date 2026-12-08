@@ -178,7 +178,8 @@ impl Grid {
         } else {
             // only if inner structured_grid is > 1x1
             for (y, row) in inner_structured_grid.lights.iter().enumerate() {
-                let last_y = inner_structured_grid.lights.len() - 1;
+                let last_y = inner_structured_grid.lights.len();
+                let y = y+1;
 
                 let mut leftover_numbers: Vec<usize> = vec!();
                 let mut leftover_neighbours: Vec<(usize, &Vec<usize>)> = vec!();
@@ -192,7 +193,7 @@ impl Grid {
 
                     let last_x = row.len() - 1;
                     match x {
-                        0 if y == 0 => {
+                        0 if y == 1 => {
                             // has to insert in front of element and in row above
                             if neighbouring_items.len() != 2 {
                                 panic!("something unexpected happened");
@@ -208,7 +209,7 @@ impl Grid {
                             }
 
                             // find top_left
-                            let top_left = structured_grid[y-1][x-1];
+                            let top_left = structured_grid[y-1][0];
                             let left = neighbouring_items
                                 .iter()
                                 .find(|(_, neighbours)| neighbours.iter().find(|neighbour| **neighbour == top_left).is_some())
@@ -232,7 +233,7 @@ impl Grid {
                             structured_grid[y].push(neighbouring_items[0].0);
                             structured_grid[y].push(*item);
                         },
-                        val if val == last_x && y == 0 => {
+                        val if val == last_x && y == 1 => {
                             // has to insert behind element and in row above 
                             if neighbouring_items.len() != 2 {
                                 panic!("something unexpected happened");
@@ -286,7 +287,7 @@ impl Grid {
                             structured_grid[y].push(*item);
                             structured_grid[y].push(neighbouring_items[0].0);
                         },
-                        _ if y == 0 => {
+                        _ if y == 1 => {
                             // has to insert only in row above
                             // and if there are leftovers, insert them
                             if neighbouring_items.len() != 1 {
@@ -613,7 +614,52 @@ mod tests {
             vec!(3,8,7),
         );
         let result = grid.to_structured_grid().lights;
-        assert_eq!(expected, result);
+        assert_same_grid_up_to_orientation(expected, result);
+    }
+
+    #[test]
+    fn to_structured_grid_5x5() {
+        let lines = vec![
+            "1-2,6", "2-3,7", "3-4,8", "4-5,9", "5-10",
+            "6-7,11", "7-8,12", "8-9,13", "9-10,14", "10-15",
+            "11-12,16", "12-13,17", "13-14,18", "14-15,19", "15-20",
+            "16-17,21", "17-18,22", "18-19,23", "19-20,24", "20-25",
+            "21-22", "22-23", "23-24", "24-25",
+        ];
+        let expected = vec![
+            vec![1, 2, 3, 4, 5],
+            vec![6, 7, 8, 9, 10],
+            vec![11, 12, 13, 14, 15],
+            vec![16, 17, 18, 19, 20],
+            vec![21, 22, 23, 24, 25],
+        ];
+
+        let result = lines.to_grid().to_structured_grid().lights;
+        assert_same_grid_up_to_orientation(expected, result);
+    }
+
+    fn assert_same_grid_up_to_orientation(expected: Vec<Vec<usize>>, result: Vec<Vec<usize>>) {
+        let mut orientation = expected.clone();
+        let size = orientation.len();
+        let matches = (0..4).any(|_| {
+            // Either neighbour of the starting corner can become the top edge.
+            let reflected: Vec<Vec<_>> = orientation
+                .iter()
+                .map(|row| row.iter().rev().copied().collect())
+                .collect();
+            if result == orientation || result == reflected {
+                return true;
+            }
+
+            orientation = (0..size)
+                .map(|y| (0..size).map(|x| orientation[size - 1 - x][y]).collect())
+                .collect();
+            false
+        });
+        assert!(
+            matches,
+            "expected a rotation or reflection of {expected:?}, got {result:?}"
+        );
     }
 
     // StructuredGrid::rotate
