@@ -50,6 +50,7 @@ struct Coordinate {
     y: usize,
 }
 
+#[derive(Debug, PartialEq, Eq)]
 struct Vector {
     origin: usize,
     dest: usize,
@@ -386,13 +387,6 @@ impl Grid {
 
 impl StructuredGrid {
     pub fn rotate(&mut self, coordinates: Vec<(usize, Coordinate)>) {
-        let side_len = self.lights.len();
-        let highest_x = coordinates.iter().max_by_key(|(_, coordinate)| coordinate.x).expect("no highest_x found").1.x;
-        let highest_y = coordinates.iter().max_by_key(|(_, coordinate)| coordinate.y).expect("no highest_y found").1.y;
-        let origin = Coordinate {
-            x: highest_x.saturating_sub(side_len),
-            y: highest_y.saturating_sub(side_len),
-        };
         panic!("not implemented")
     }
 
@@ -414,6 +408,17 @@ impl StructuredGrid {
             .0;
 
         Coordinate { x: x + self.origin.x, y: y + self.origin.y }
+    }
+}
+
+impl Vector {
+    pub fn from_coordinates(origin_num: usize, origin_coordinate: Coordinate, dest_num: usize, dest_coordinate: Coordinate) -> Self {
+        Self {
+            origin: origin_num,
+            dest: dest_num,
+            x: dest_coordinate.x as isize - origin_coordinate.x as isize,
+            y: dest_coordinate.y as isize - origin_coordinate.y as isize
+        }
     }
 }
 
@@ -739,6 +744,23 @@ mod tests {
             y: 22
         };
         let result = structured_grid.find_coordinate(7);
+        assert_eq!(expected, result);
+    }
+
+    // Vector::from_coordinates
+    #[test]
+    fn from_coordinates() {
+        let origin_num = 1;
+        let origin_coordinate = Coordinate { x: 0, y: 1 };
+        let dest_num = 2;
+        let dest_coordinate = Coordinate { x: 2, y: 0 };
+        let expected = Vector {
+            origin: origin_num,
+            dest: dest_num,
+            x: 2,
+            y: -1,
+        };
+        let result = Vector::from_coordinates(origin_num, origin_coordinate, dest_num, dest_coordinate);
         assert_eq!(expected, result);
     }
 }
