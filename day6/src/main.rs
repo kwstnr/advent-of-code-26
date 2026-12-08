@@ -391,6 +391,7 @@ impl Grid {
 
 impl StructuredGrid {
     pub fn orientate(&mut self, coordinates: Vec<(usize, Coordinate)>) {
+        // orientate
         let mut i = 0;
         while coordinates
             .iter()
@@ -405,6 +406,24 @@ impl StructuredGrid {
                 i = 0;
             }
         }
+
+        // set origin
+        let current_coordinates: (usize, Coordinate) = coordinates
+            .iter()
+            .map(|(num, _)| (*num, self.find_coordinate(*num)))
+            .collect::<Vec<(usize, Coordinate)>>()
+            .first()
+            .expect("idk")
+            .clone();
+        let actual_coordinates: (usize, Coordinate) = coordinates
+            .iter()
+            .find(|(num, _)| *num == current_coordinates.0)
+            .expect("idk")
+            .clone();
+        self.origin = Coordinate {
+            x: actual_coordinates.1.x - current_coordinates.1.x,
+            y: actual_coordinates.1.y - current_coordinates.1.y
+        };
     }
 
     pub fn find_coordinate(&self, number: usize) -> Coordinate {
