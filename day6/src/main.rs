@@ -24,7 +24,7 @@ fn main() {
         (3, Coordinate { x: 56, y: 35 }),
     );
     let mut structured_grid = grid.to_structured_grid();
-    structured_grid.rotate(coordinates);
+    structured_grid.orientate(coordinates);
     let result = structured_grid.find_coordinate(2026);
     println!("[PART 2] {:?}", (result.x, result.y));
 }
@@ -67,7 +67,7 @@ trait ToGrid {
 }
 
 trait ToVectors {
-    fn to_vectors(self) -> Vec<Vector>;
+    fn to_vectors(&self) -> Vec<Vector>;
 }
 
 impl Light {
@@ -390,9 +390,21 @@ impl Grid {
 }
 
 impl StructuredGrid {
-    pub fn rotate(&mut self, coordinates: Vec<(usize, Coordinate)>) {
-
-        panic!("not implemented")
+    pub fn orientate(&mut self, coordinates: Vec<(usize, Coordinate)>) {
+        let mut i = 0;
+        while coordinates
+            .iter()
+            .map(|(num, _)| (*num, self.find_coordinate(*num)))
+            .collect::<Vec<(usize, Coordinate)>>()
+            .to_vectors() != coordinates.to_vectors() {
+            if i != 3 {
+                i += 1;
+                self.rotate();
+            } else {
+                self.flip();
+                i = 0;
+            }
+        }
     }
 
     pub fn find_coordinate(&self, number: usize) -> Coordinate {
@@ -413,6 +425,20 @@ impl StructuredGrid {
             .0;
 
         Coordinate { x: x + self.origin.x, y: y + self.origin.y }
+    }
+
+    fn rotate(&mut self) {
+        let cols = self.lights.first().map_or(0, |row| row.len());
+
+        let rotated: Vec<Vec<_>> = (0..cols)
+            .map(|col| self.lights.iter().rev().map(|row| row[col]).collect())
+            .collect();
+
+        self.lights = rotated;
+    }
+
+    fn flip(&mut self) {
+        self.lights.reverse();
     }
 }
 
@@ -465,7 +491,7 @@ impl ToGrid for Vec<&str> {
 }
 
 impl ToVectors for Vec<(usize, Coordinate)> {
-    fn to_vectors(self) -> Vec<Vector> {
+    fn to_vectors(&self) -> Vec<Vector> {
         self
             .windows(2)
             .map(|pair| Vector::from_coordinates(pair[0].0, pair[0].1.clone(), pair[1].0, pair[1].1.clone()))
@@ -712,33 +738,51 @@ mod tests {
         );
     }
 
-    // StructuredGrid::rotate
+    // StructuredGrid::orientate
     #[test]
-    fn rotate() {
-        let lines = vec!(
-            "7-8",
-            "6-9,8",
-            "1-4,6",
-            "5-7,6,2",
-            "9-2,4",
-            "3-1",
-            "8-3",
-        );
+    fn orientate_orientation() {
+        let mut structured_grid = StructuredGrid {
+            origin: Coordinate { x: 0, y: 0 },
+            lights: vec!(
+                vec!(4,9,2),
+                vec!(1,6,5),
+                vec!(3,8,7),
+            )
+        };
         let coordinates = vec!(
             (1, Coordinate { x: 11, y: 20 }),
             (2, Coordinate { x: 10, y: 22 }),
             (3, Coordinate { x: 12, y: 20 }),
         );
-        let grid = lines.to_grid();
-        let expected = vec!(
-            vec!(4,9,2),
-            vec!(1,6,5),
-            vec!(3,8,7),
+        let expected_grid = vec!(
+            vec!(4,1,3),
+            vec!(9,6,8),
+            vec!(2,5,7),
         );
-        let mut structured_grid = grid.to_structured_grid();
-        structured_grid.rotate(coordinates);
-        let result = structured_grid.lights;
-        assert_eq!(expected, result);
+        structured_grid.orientate(coordinates);
+        let resulting_grid = structured_grid.lights;
+        assert_eq!(expected_grid, resulting_grid);
+    }
+
+    #[test]
+    fn orientate_origin() {
+        let mut structured_grid = StructuredGrid {
+            origin: Coordinate { x: 0, y: 0 },
+            lights: vec!(
+                vec!(4,9,2),
+                vec!(1,6,5),
+                vec!(3,8,7),
+            )
+        };
+        let coordinates = vec!(
+            (1, Coordinate { x: 11, y: 20 }),
+            (2, Coordinate { x: 10, y: 22 }),
+            (3, Coordinate { x: 12, y: 20 }),
+        );
+        let expected_origin = Coordinate { x: 10, y: 20 };
+        structured_grid.orientate(coordinates);
+        let resulting_origin = structured_grid.origin;
+        assert_eq!(expected_origin, resulting_origin);
     }
 
     // StructuredGrid::find_coordinate
@@ -801,6 +845,48 @@ mod tests {
             },
         );
         let result = coordinates.to_vectors();
+        assert_eq!(expected, result);
+    }
+
+    // StructuredGrid::rotate
+    #[test]
+    fn rotate() {
+        let mut structured_grid = StructuredGrid {
+            origin: Coordinate { x: 0, y: 0 },
+            lights: vec!(
+                vec!(4,1,3),
+                vec!(9,6,8),
+                vec!(2,5,7),
+            )
+        };
+        let expected = vec!(
+            vec!(2,9,4),
+            vec!(5,6,1),
+            vec!(7,8,3),
+        );
+        structured_grid.rotate();
+        let result = structured_grid.lights;
+        assert_eq!(expected, result);
+    }
+
+    // StructuredGrid::flip
+    #[test]
+    fn flip() {
+        let mut structured_grid = StructuredGrid {
+            origin: Coordinate { x: 0, y: 0 },
+            lights: vec!(
+                vec!(4,1,3),
+                vec!(9,6,8),
+                vec!(2,5,7),
+            )
+        };
+        let expected = vec!(
+            vec!(2,5,7),
+            vec!(9,6,8),
+            vec!(4,1,3),
+        );
+        structured_grid.flip();
+        let result = structured_grid.lights;
         assert_eq!(expected, result);
     }
 }
