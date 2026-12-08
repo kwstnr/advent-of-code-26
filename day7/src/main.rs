@@ -29,8 +29,31 @@ enum Instruction {
 }
 
 impl Instruction {
-    pub fn from_line(line: &str) -> Self {
-        panic!("not implemented");
+    pub fn from_line(line: &str) -> (&str, Self) {
+        let splitted_line: Vec<_> = line.split(" is ").collect();
+        let id = splitted_line.first().expect("id not found");
+        let instruction: Instruction = match splitted_line.get(1).expect("instruction not found") {
+            instruction if instruction.starts_with("at") => {
+                let coordinates = instruction
+                    .split(' ')
+                    .nth(1)
+                    .expect("coordinates not found");
+                Self::At(Coordinate::from_str(coordinates))
+            },
+            instruction if instruction.starts_with("between") => {
+                let mut split = instruction.split(' ');
+                Self::Between(split.nth(1).expect("between A not found").to_string(), split.nth(1).expect("between B not found").to_string())
+            },
+            instruction if instruction.contains("from") => {
+                let mut split = instruction.split(" from ");
+                Self::From(Coordinate::from_str(split.nth(0).expect("coordinates not found")), split.nth(0).expect("from not found").to_string())
+            },
+            _ => {
+                panic!("unexpected instruction");
+            }
+        };
+
+        (id, instruction)
     }
 }
 
@@ -55,11 +78,24 @@ impl Coordinate {
             y
         }
     }
+
+    pub fn from_str(str: &str) -> Self {
+        let split: Vec<&str> = str.split(',').collect();
+        Self {
+            x: split[0].parse().expect("num could not be parsed"),
+            y: split[1].parse().expect("num could not be parsed"),
+        }
+    }
 }
 
 impl ToInstructions for Vec<&str> {
     fn to_instructions(self) -> HashMap<String, Instruction> {
-        panic!("not implemented");
+        let mut hash_map: HashMap<String, Instruction> = HashMap::new();
+        for line in self {
+            let (id, instruction) = Instruction::from_line(line);
+            hash_map.insert(id.to_string(), instruction);
+        }
+        hash_map
     }
 }
 
