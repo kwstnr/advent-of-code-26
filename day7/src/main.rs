@@ -9,13 +9,13 @@ fn main() {
     }
     let file_path = &args[1];
     let file_content = std::fs::read_to_string(file_path).expect("Failed to read the file");
-    let instructions = file_content.lines().collect::<Vec<&str>>().to_instructions();
+    let mut instructions = file_content.lines().collect::<Vec<&str>>().to_instructions();
 
-    let shovel_location = find_shovel(instructions);
+    let shovel_location = find_shovel(&mut instructions);
     println!("[PART 1] SHOVEL at {:?}", shovel_location);
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, Clone)]
 struct Coordinate {
     x: isize,
     y: isize,
@@ -115,8 +115,43 @@ impl ToInstructions for Vec<&str> {
     }
 }
 
-fn find_shovel(instructions: HashMap<String, Instruction>) -> Coordinate {
-    panic!("not implemented")
+fn find_shovel(instructions: &mut HashMap<String, Instruction>) -> Coordinate {
+    let instruction_order = instructions.get_instruction_order("SHOVEL".to_string());
+
+    for instruction_id in instruction_order {
+        match instructions.get(&instruction_id).expect("instruction not found") {
+            Instruction::At(_) => {},
+            Instruction::From(coordinate, id) => {
+                let other = instructions.get(id).expect("other not found");
+                if let Instruction::At(other_coordinate) = other {
+                    let coordinate = Coordinate::new(
+                        other_coordinate.x + coordinate.x,
+                        other_coordinate.y + coordinate.y);
+                    instructions.insert(instruction_id, Instruction::At(coordinate));
+                } else {
+                    panic!("unexpected execution path");
+                }
+            },
+            Instruction::Between(first, second) => {
+                let first = instructions.get(first).expect("first not found");
+                let second = instructions.get(second).expect("second not found");
+                if let Instruction::At(first_coordiante) = first && let Instruction::At(second_coordinate) = second {
+                    let coordinate = Coordinate::new(
+                        first_coordiante.x + ((second_coordinate.x - first_coordiante.x) / 2),
+                        first_coordiante.y + ((second_coordinate.y - first_coordiante.y) / 2),
+                    );
+                    instructions.insert(instruction_id, Instruction::At(coordinate));
+                } else {
+                    panic!("unexpected execution path");
+                }
+            }
+        }
+    }
+
+    if let Instruction::At(coordinate) = instructions.get("SHOVEL").expect("SHOVEL not found") {
+        return coordinate.clone();
+    }
+    panic!("shovel not found");
 }
 
 #[cfg(test)]
@@ -151,7 +186,7 @@ mod test {
 
     #[test]
     fn find_shovel_test() {
-        let instructions = vec!(
+        let mut instructions = vec!(
             "A is at 10606,13707",
             "B is +17,-161 from A",
             "C is -91,+60 from D",
@@ -162,7 +197,7 @@ mod test {
             "D is between E and B",
         ).to_instructions();
         let expected = Coordinate::new(10185,13797);
-        let result = find_shovel(instructions);
+        let result = find_shovel(&mut instructions);
         assert_eq!(expected, result);
     }
 
