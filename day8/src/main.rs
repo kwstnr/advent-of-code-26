@@ -18,11 +18,16 @@ impl Seed {
     }
 
     pub fn extend_to_len(&mut self, len: usize) {
-        panic!("not implemented");
+        let mut step = 1;
+        while self.seed.len() < len {
+            let slice = &self.seed[step-1..step-1+step];
+            self.seed.push_str(&slice.chars().rev().collect::<String>());
+            step += 1;
+        }
     }
 
     pub fn get_password(&self, password_start: usize, password_len: usize) -> &str {
-        panic!("not implemented");
+        &self.seed[password_start-1..password_start-1+password_len]
     }
 }
 
