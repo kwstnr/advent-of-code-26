@@ -1,3 +1,5 @@
+mod part_two;
+
 use std::env;
 use std::collections::{HashMap, HashSet};
 
@@ -14,7 +16,7 @@ fn main() {
     let shovel_location = find("SHOVEL".to_string(), &instructions);
     println!("[PART 1] SHOVEL at {:?}", shovel_location);
 
-    let x_location = find("X".to_string(), &instructions);
+    let x_location = part_two::find("X", &instructions);
     println!("[PART 2] X at {:?}", x_location);
 }
 
