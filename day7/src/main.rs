@@ -62,12 +62,28 @@ trait ToInstructions {
 }
 
 trait GetInstructionOrder {
-    fn get_instruction_order(&self) -> Vec<&str>;
+    fn get_instruction_order(&self, initial_id: String) -> Vec<String>;
 }
 
 impl GetInstructionOrder for HashMap<String, Instruction> {
-    fn get_instruction_order(&self) -> Vec<&str> {
-        panic!("not_implemented_yet");
+    fn get_instruction_order(&self, initial_id: String) -> Vec<String> {
+        let mut stack = Vec::new();
+
+        if let Some(instruction) = self.get(&initial_id) {
+            match instruction {
+                Instruction::At(_) => {},
+                Instruction::From(_, id) => {
+                    stack.extend(self.get_instruction_order(id.to_string()))
+                },
+                Instruction::Between(first, second) => {
+                    stack.extend(self.get_instruction_order(second.to_string()));
+                    stack.extend(self.get_instruction_order(first.to_string()));
+                }
+            }
+        }
+
+        stack.push(initial_id);
+        stack
     }
 }
 
@@ -171,7 +187,7 @@ mod test {
             "F",
             "SHOVEL",
         );
-        let result = instructions.get_instruction_order();
+        let result = instructions.get_instruction_order("SHOVEL".to_string());
         assert_eq!(expected, result);
     }
 }
